@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Калькулятор крыши — Gutko Romuald</title>
+<style>
+  :root{
+    --bg1:#4facfe; --bg2:#00f2fe;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#0b5fc3;
+    --success:#10b981;
+    --glass: rgba(255,255,255,0.75);
+    --radius:14px;
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));-webkit-font-smoothing:antialiased}
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px}
+  .card{
+    width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.90));border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(6,15,30,0.25);padding:20px;backdrop-filter: blur(6px);
+  }
+  .header{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#fff8,#ffffff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(11,95,195,0.12)
+  }
+  h1{margin:0;font-size:20px;color:#072047}
+  p.lead{margin:4px 0 14px;color:var(--muted);font-size:13px}
+
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+  @media(max-width:980px){ .grid{grid-template-columns:1fr; } }
+
+  /* left form */
+  .form{background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,255,0.98));padding:16px;border-radius:12px;border:1px solid rgba(10,20,40,0.03)}
+  .row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  label{display:block;font-size:13px;color:#1b2b43;margin-bottom:6px}
+  .field{display:flex;align-items:center;gap:8px;background:var(--glass);padding:8px;border-radius:10px;border:1px solid rgba(11,95,195,0.06)}
+  input[type="text"], input[type="number"], select{border:0;background:transparent;outline:none;font-size:15px;width:100%}
+  .small{width:120px}
+  .muted{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .controls{display:flex;gap:8px;margin-top:8px}
+  button.primary{background:linear-gradient(90deg,#0b76d1,#0567b3);color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid rgba(7,40,80,0.06);padding:8px 12px;border-radius:10px;cursor:pointer;color:#083257}
+  .toggle{display:flex;gap:8px;align-items:center}
+
+  /* right result */
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,249,255,0.98));padding:16px;border-radius:12px;border:1px solid rgba(10,20,40,0.03)}
+  .section-title{display:flex;align-items:center;justify-content:space-between}
+  .result-list{margin-top:12px}
+  .item{padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);margin-bottom:8px;border:1px solid rgba(10,20,60,0.03);display:flex;justify-content:space-between;align-items:center}
+  .item .k{color:var(--muted);font-size:13px}
+  .item .v{font-weight:700;color:#032b57}
+
+  .footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+  .signature{margin-top:14px;text-align:center;font-size:13px;color:#274060;font-weight:600}
+
+  /* icons */
+  .ico{width:18px;height:18px;flex:0 0 18px;opacity:0.9}
+
+  /* simple/advanced */
+  .adv-note{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" role="application" aria-label="Roof calculator">
+    <div class="header">
+      <div class="logo" aria-hidden="true">
+        <!-- roof icon -->
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L2 11h3v8h6v-6h2v6h6v-8h3L12 3z" fill="#0b76d1"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Калькулятор крыши</h1>
+        <p class="lead">1/2/4/пальмовая — высота, длина стропил и площади. Работает на iPhone и ПК.</p>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <!-- LEFT: form -->
+      <section class="form" aria-labelledby="inputs-title">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong id="inputs-title">Вводные параметры</strong>
+            <div class="muted">Введите размеры коробки и угол ската</div>
+          </div>
+
+          <div class="toggle">
+            <label style="font-size:13px;color:var(--muted);margin-right:6px">Режим</label>
+            <select id="modeSimple" style="padding:6px;border-radius:8px;border:1px solid rgba(7,40,80,0.06)">
+              <option value="simple">Простая</option>
+              <option value="advanced">Расширенная</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Тип крыши</label>
+          <div class="field" style="padding:6px">
+            <svg class="ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#0567b3" d="M12 3L2 11h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+            <select id="roofType" style="border:0;background:transparent">
+              <option value="one">Односкатная</option>
+              <option value="two">Двускатная</option>
+              <option value="four">Четырёхскатная</option>
+              <option value="palm">Пальмовая (n-скатная)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div>
+            <label>Длина коробки L (м)</label>
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#0b76d1" d="M3 12h18v2H3z"/></svg>
+              <input id="len" type="text" inputmode="decimal" placeholder="напр., 8.0" value="8">
+            </div>
+            <div class="muted" style="margin-top:6px">Можно оставить пустой для односкатной (тогда площадь не считается)</div>
+          </div>
+
+          <div>
+            <label>Ширина коробки W (м)</label>
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#0b76d1" d="M4 7h16v10H4z"/></svg>
+              <input id="wid" type="text" inputmode="decimal" placeholder="напр., 6.0" value="6">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;margin-top:12px;align-items:center">
+          <div>
+            <label>Угол ската (°)</label>
+            <div class="field">
+              <svg class="ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#0b76d1" d="M12 2v20M2 12h20"/></svg>
+              <input id="angleVal" type="text" inputmode="decimal" value="23">
+            </div>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <input id="angleRange" type="range" min="0" max="60" step="0.1" value="23" style="width:120px">
+          </div>
+        </div>
+
+        <!-- options blocks -->
+        <div id="twoOptions" style="margin-top:12px;display:none">
+          <label>Смещение конька от центра (м, + вправо)</label>
+          <div class="field small">
+            <input id="offset" type="text" inputmode="decimal" placeholder="0" value="0">
+          </div>
+          <div class="muted">Положительное — вправо; отрицательное — влево.</div>
+        </div>
+
+        <div id="fourOptions" style="margin-top:12px;display:none">
+          <label>Вариант 4-скатной</label>
+          <div class="field small">
+            <select id="fourMode" style="border:0;background:transparent">
+              <option value="hip">Вальмовая (ridge вдоль длины)</option>
+              <option value="pyramid">Шатровая / Пирамидальная</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="palmOptions" style="margin-top:12px;display:none">
+          <label>Количество скатов (n)</label>
+          <div class="field small">
+            <input id="palmN" type="number" min="3" step="1" value="6">
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top:14px">
+          <button class="primary" id="calcBtn">Рассчитать</button>
+          <button class="ghost" id="instBtn">Моментально: выкл</button>
+          <button class="ghost" id="resetBtn">Сброс</button>
+        </div>
+
+        <div class="adv-note">Режим "Простая" скрывает площади; "Расширенная" показывает все расчёты.</div>
+      </section>
+
+      <!-- RIGHT: result panel -->
+      <aside class="panel" aria-labelledby="results-title">
+        <div class="section-title">
+          <div>
+            <strong id="results-title">Результаты</strong>
+            <div class="muted" style="font-size:13px;margin-top:4px">Округление до десятых</div>
+          </div>
+          <div style="text-align:right">
+            <button class="ghost" id="copyBtn" title="Скопировать результаты">Копировать</button>
+          </div>
+        </div>
+
+        <div class="result-list" id="results">
+          <div class="item"><div class="k">Здесь появятся результаты</div><div class="v"></div></div>
+        </div>
+
+        <div class="footer">
+          <div style="font-size:13px;color:var(--muted)">Без учёта свесов, мауэрлата и прочих конструктивных деталей.</div>
+        </div>
+
+        <div class="signature">Разработано специально для Gutko Romuald</div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Utilities */
+function pNum(s){ if (s===null||s===undefined) return NaN; s=String(s).trim().replace(',', '.').replace(/\s+/g,''); return parseFloat(s); }
+function fmt(v){ return (isFinite(v) ? Number(v).toFixed(1) : '—'); }
+function el(id){ return document.getElementById(id); }
+
+/* Elements */
+const roofType = el('roofType');
+const lenEl = el('len'), widEl = el('wid');
+const angleVal = el('angleVal'), angleRange = el('angleRange');
+const twoOptions = el('twoOptions'), fourOptions = el('fourOptions'), palmOptions = el('palmOptions');
+const offsetEl = el('offset'), fourMode = el('fourMode'), palmN = el('palmN');
+const calcBtn = el('calcBtn'), instBtn = el('instBtn'), resetBtn = el('resetBtn');
+const resultsBox = el('results'), copyBtn = el('copyBtn');
+const modeSimple = el('modeSimple');
+
+/* Sync angle */
+angleRange.addEventListener('input', ()=> angleVal.value = Number(angleRange.value).toFixed(1));
+angleVal.addEventListener('input', ()=>{
+  const v = pNum(angleVal.value);
+  if (isFinite(v)) angleRange.value = v;
+});
+
+/* Show/hide options by roof type */
+function updateOptions(){
+  const t = roofType.value;
+  twoOptions.style.display = (t==='two') ? 'block' : 'none';
+  fourOptions.style.display = (t==='four') ? 'block' : 'none';
+  palmOptions.style.display = (t==='palm') ? 'block' : 'none';
+}
+roofType.addEventListener('change', updateOptions);
+updateOptions();
+
+/* Calculation helpers */
+function calcOne(L,W,aRad){
+  // односкат: h = W * tan(a)
+  const h = W * Math.tan(aRad);
+  const slant = Math.sqrt(W*W + h*h);
+  const area = (isFinite(L) ? slant * L : NaN);
+  return {height:h, slant:slant, areas: [{name:'Скат', area:area}], total: area};
+}
+
+function calcTwo(L,W,aRad,offset){
+  const half = W/2;
+  if (!isFinite(offset)) offset = 0;
+  if (offset > half) offset = half;
+  if (offset < -half) offset = -half;
+  const left_span = half + offset;
+  const right_span = half - offset;
+  const hL = left_span * Math.tan(aRad);
+  const hR = right_span * Math.tan(aRad);
+  const slL = Math.sqrt(left_span*left_span + hL*hL);
+  const slR = Math.sqrt(right_span*right_span + hR*hR);
+  const areaL = slL * L;
+  const areaR = slR * L;
+  return {
+    height: Math.max(hL,hR),
+    slants: [{side:'Левый', span:left_span, h:hL, slant:slL, area:areaL},
+             {side:'Правый', span:right_span, h:hR, slant:slR, area:areaR}],
+    total: areaL + areaR
+  };
+}
+
+function calcFour(L,W,aRad,mode){
+  if (mode === 'hip'){
+    const halfW = W/2;
+    const h = halfW * Math.tan(aRad);
+    const slSide = Math.sqrt(halfW*halfW + h*h); // длинные скаты
+    const areaSide = slSide * L; // по два
+    // торцевые вальмы прибл. как треугольники с основанием W/2 и высотой h
+    const slEnd = Math.sqrt((L/2)*(L/2) + h*h);
+    const areaEnd = 0.5 * slEnd * W; // приближённая площадь одного торца
+    const total = 2*areaSide + 2*areaEnd;
+    return {
+      height: h,
+      slants: [{name:'Длинный скат', slant:slSide, count:2},
+               {name:'Вальмовый торец (прибл.)', slant:slEnd, count:2}],
+      areas: [{name:'2 длинных ската', area:2*areaSide},{name:'2 торцевых (прибл.)', area:2*areaEnd}],
+      total: total
+    };
+  } else {
+    // pyramid (шатровая): вершина в центре — 4 ската
+    const halfL = L/2, halfW = W/2;
+    const minHalf = Math.min(halfL, halfW);
+    const h = minHalf * Math.tan(aRad);
+    const slantL = Math.sqrt(halfW*halfW + h*h);
+    const slantW = Math.sqrt(halfL*halfL + h*h);
+    const areaL = 0.5 * slantL * L; // два таких
+    const areaW = 0.5 * slantW * W; // два таких
+    const total = 2*areaL + 2*areaW;
+    return {
+      height: h,
+      slants: [{name:'Скат по длине (прибл.)', slant:slantL, count:2},
+               {name:'Скат по ширине (прибл.)', slant:slantW, count:2}],
+      areas: [{name:'2 ската (длина)', area:2*areaL},{name:'2 ската (ширина)', area:2*areaW}],
+      total: total
+    };
+  }
+}
+
+function calcPalm(L,W,aRad,n){
+  if (n < 3) n = 3;
+  const halfL = L/2, halfW = W/2;
+  const minHalf = Math.min(halfL, halfW);
+  const h = minHalf * Math.tan(aRad);
+  // приближённо базовая длина одного ската:
+  const perim = 2*(L+W);
+  const base = perim / n;
+  const slant = Math.sqrt(minHalf*minHalf + h*h);
+  const areaOne = 0.5 * base * slant;
+  const total = areaOne * n;
+  const areas = [];
+  for (let i=1;i<=n;i++) areas.push({name:`Скат ${i}`, area:areaOne});
+  return {height:h, slant:slant, base:base, areas:areas, total: total};
+}
+
+/* Main compute */
+function computeAll(){
+  const L = pNum(lenEl.value);
+  const W = pNum(widEl.value);
+  const aDeg = pNum(angleVal.value);
+  const aRad = aDeg * Math.PI / 180;
+  const type = roofType.value;
+  const mode = modeSimple.value; // simple/advanced
+
+  // validation
+  if (!isFinite(W) || !isFinite(aDeg)) {
+    resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите ширину и угол</div></div>`;
+    return;
+  }
+  if (W <= 0) {
+    resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Ширина должна быть > 0</div></div>`;
+    return;
+  }
+  if (type !== 'one' && (!isFinite(L) || L <= 0)) {
+    resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите длину (>0)</div></div>`;
+    return;
+  }
+
+  // compute per type
+  let html = '';
+  if (type === 'one') {
+    const r = calcOne(L,W,aRad);
+    html += `<div class="item"><div class="k">Высота стенки</div><div class="v">${fmt(r.height)} м</div></div>`;
+    html += `<div class="item"><div class="k">Длина стропила (slant)</div><div class="v">${fmt(r.slant)} м</div></div>`;
+    if (isFinite(r.total)) {
+      if (mode === 'advanced') html += `<div class="item"><div class="k">Площадь ската</div><div class="v">${fmt(r.total)} м²</div></div>`;
+      else html += `<div class="item"><div class="k">Площадь (L задана)</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    } else {
+      html += `<div class="item"><div class="k">Площадь ската</div><div class="v">L не задана</div></div>`;
+    }
+  } else if (type === 'two') {
+    const offset = pNum(offsetEl.value);
+    const r = calcTwo(L,W,aRad,offset);
+    html += `<div class="item"><div class="k">Макс. высота</div><div class="v">${fmt(r.height)} м</div></div>`;
+    r.slants.forEach(s=>{
+      html += `<div class="item"><div class="k">${s.side} — span</div><div class="v">${fmt(s.span)} м</div></div>`;
+      html += `<div class="item"><div class="k">${s.side} — h</div><div class="v">${fmt(s.h)} м</div></div>`;
+      html += `<div class="item"><div class="k">${s.side} — длина стропила</div><div class="v">${fmt(s.slant)} м</div></div>`;
+      if (mode === 'advanced') html += `<div class="item"><div class="k">${s.side} — площадь</div><div class="v">${fmt(s.area)} м²</div></div>`;
+    });
+    html += `<div class="item"><div class="k">Итого площадь</div><div class="v">${fmt(r.total)} м²</div></div>`;
+  } else if (type === 'four') {
+    const fm = fourMode.value;
+    const r = calcFour(L,W,aRad,fm);
+    html += `<div class="item"><div class="k">Высота</div><div class="v">${fmt(r.height)} м</div></div>`;
+    r.slants.forEach(s=>{
+      html += `<div class="item"><div class="k">${s.name} ${s.count?('(шт: '+s.count+')'):''}</div><div class="v">${fmt(s.slant)} м</div></div>`;
+    });
+    if (mode === 'advanced') {
+      r.areas.forEach(a0 => html += `<div class="item"><div class="k">${a0.name}</div><div class="v">${fmt(a0.area)} м²</div></div>`);
+      html += `<div class="item"><div class="k">Итого площадь</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    }
+  } else if (type === 'palm') {
+    let n = parseInt(palmN.value) || 6;
+    const r = calcPalm(L,W,aRad,n);
+    html += `<div class="item"><div class="k">Высота (по min половине)</div><div class="v">${fmt(r.height)} м</div></div>`;
+    html += `<div class="item"><div class="k">Длина основания (прибл., base)</div><div class="v">${fmt(r.base)} м</div></div>`;
+    html += `<div class="item"><div class="k">Длина стропила (slant)</div><div class="v">${fmt(r.slant)} м</div></div>`;
+    if (mode === 'advanced') {
+      r.areas.forEach((s,i)=> html += `<div class="item"><div class="k">${s.name}</div><div class="v">${fmt(s.area)} м²</div></div>`);
+      html += `<div class="item"><div class="k">Итого</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    } else {
+      html += `<div class="item"><div class="k">Итого (прибл.)</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    }
+  }
+
+  resultsBox.innerHTML = html;
+}
+
+/* Events */
+calcBtn.addEventListener('click', computeAll);
+
+let instant = false;
+instBtn.addEventListener('click', ()=>{
+  instant = !instant;
+  instBtn.textContent = instant ? 'Моментально: вкл' : 'Моментально: выкл';
+  instBtn.classList.toggle('ghost', !instant);
+  if (instant) {
+    [lenEl,widEl,angleVal,offsetEl,palmN].forEach(x=> x && x.addEventListener('input', computeAll));
+    angleRange.addEventListener('input', computeAll);
+    computeAll();
+  } else {
+    [lenEl,widEl,angleVal,offsetEl,palmN].forEach(x=> x && x.removeEventListener('input', computeAll));
+    angleRange.removeEventListener('input', computeAll);
+  }
+});
+
+resetBtn.addEventListener('click', ()=>{
+  lenEl.value='8'; widEl.value='6'; angleRange.value='23'; angleVal.value='23';
+  roofType.value='one'; offsetEl.value='0'; fourMode.value='hip'; palmN.value='6'; modeSimple.value='simple';
+  updateOptions(); computeAll();
+});
+
+/* copy results */
+copyBtn.addEventListener('click', ()=>{
+  const txt = resultsBox.innerText || resultsBox.textContent;
+  navigator.clipboard?.writeText ? navigator.clipboard.writeText(txt).then(()=> alert('Результаты скопированы')) : prompt('Скопируйте вручную:', txt);
+});
+
+/* Show/hide options */
+function updateOptions(){ 
+  twoOptions.style.display = (roofType.value==='two') ? 'block' : 'none';
+  fourOptions.style.display = (roofType.value==='four') ? 'block' : 'none';
+  palmOptions.style.display = (roofType.value==='palm') ? 'block' : 'none';
+}
+roofType.addEventListener('change', ()=>{ updateOptions(); computeAll(); });
+fourMode.addEventListener('change', computeAll);
+palmN.addEventListener('change', computeAll);
+modeSimple.addEventListener('change', computeAll);
+
+/* initial */
+angleVal.value = angleRange.value;
+updateOptions();
+computeAll();
+</script>
+</body>
+</html>
